@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Test - NEU Glow Bills</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #00ff88;
+        }
+        .premium-section {
+            border-left-color: #ff6b6b;
+        }
+        .free-section {
+            border-left-color: #4ecdc4;
+        }
+        button {
+            background: linear-gradient(45deg, #00ff88, #00cc6a);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+        .premium-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+        .premium-btn:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        .result {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 4px solid #ff6b6b;
+        }
+        .success {
+            background: rgba(0, 255, 136, 0.2);
+            border-left: 4px solid #00ff88;
+        }
+        h1, h2 {
+            text-align: center;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Subscription Test Dashboard</h1>
+        <p style="text-align: center; opacity: 0.8;">Test different subscription levels and features</p>
+
+        <!-- Authentication Section -->
+        <div class="test-section">
+            <h2>🔐 Authentication</h2>
+            <p>First, login to test subscription features:</p>
+            <button onclick="login()">Login as Test User</button>
+            <button onclick="logout()">Logout</button>
+            <div id="auth-result" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Subscription Status -->
+        <div class="test-section">
+            <h2>📊 Subscription Status</h2>
+            <button onclick="checkSubscription()">Check My Subscription</button>
+            <div id="subscription-result" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Free Features -->
+        <div class="test-section free-section">
+            <h2>🆓 Free Features</h2>
+            <p>Available to all users:</p>
+            <button onclick="testFreeFeatures()">Access Free Features</button>
+            <div id="free-result" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Premium Features -->
+        <div class="test-section premium-section">
+            <h2>⭐ Premium Features</h2>
+            <p>Requires premium subscription:</p>
+            <button onclick="testPremiumFeatures()" class="premium-btn">Access Premium Features</button>
+            <button onclick="upgradeToPremium()" class="premium-btn">Upgrade to Premium</button>
+            <div id="premium-result" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Feature Comparison -->
+        <div class="test-section">
+            <h2>📋 Feature Comparison</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <h3>🆓 Free Plan</h3>
+                    <ul style="text-align: left;">
+                        <li>Basic Bill Management</li>
+                        <li>Up to 10 Bills</li>
+                        <li>Basic Categories</li>
+                        <li>Email Support</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>⭐ Premium Plan</h3>
+                    <ul style="text-align: left;">
+                        <li>Advanced Analytics</li>
+                        <li>Unlimited Bill Storage</li>
+                        <li>Priority Support</li>
+                        <li>Custom Categories</li>
+                        <li>Export to PDF</li>
+                        <li>Email Notifications</li>
+                        <li>API Access</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let authToken = null;
+
+        async function login() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.user.id;
+                    showResult('auth-result', `✅ Login successful!\nUser: ${data.user.name}\nEmail: ${data.user.email}`, 'success');
+                } else {
+                    showResult('auth-result', `❌ Login failed: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('auth-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                
+                authToken = null;
+                showResult('auth-result', '✅ Logged out successfully', 'success');
+            } catch (error) {
+                showResult('auth-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function checkSubscription() {
+            try {
+                const response = await fetch(`${API_BASE}/api/users/subscription`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const status = data.isActive ? 'Active' : 'Inactive';
+                    const plan = data.subscription.plan;
+                    const isPremium = data.isPremium ? 'Yes' : 'No';
+                    
+                    showResult('subscription-result', 
+                        `📊 Subscription Status:\n` +
+                        `Plan: ${plan}\n` +
+                        `Status: ${status}\n` +
+                        `Is Premium: ${isPremium}\n` +
+                        `Start Date: ${data.subscription.start_date || 'N/A'}\n` +
+                        `End Date: ${data.subscription.end_date || 'N/A'}`, 
+                        data.isPremium ? 'success' : 'error'
+                    );
+                } else {
+                    showResult('subscription-result', `❌ Error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('subscription-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testFreeFeatures() {
+            try {
+                const response = await fetch(`${API_BASE}/api/users/basic-features`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('free-result', 
+                        `🆓 ${data.message}\n\nFeatures:\n${data.features.map(f => `• ${f}`).join('\n')}`, 
+                        'success'
+                    );
+                } else {
+                    showResult('free-result', `❌ Error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('free-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testPremiumFeatures() {
+            try {
+                const response = await fetch(`${API_BASE}/api/users/premium-features`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('premium-result', 
+                        `⭐ ${data.message}\n\nFeatures:\n${data.features.map(f => `• ${f}`).join('\n')}`, 
+                        'success'
+                    );
+                } else {
+                    showResult('premium-result', `❌ Error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('premium-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function upgradeToPremium() {
+            try {
+                const response = await fetch(`${API_BASE}/api/users/upgrade-subscription`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        plan: 'premium'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult('premium-result', 
+                        `🎉 ${data.message}\n\n` +
+                        `Plan: ${data.subscription.plan}\n` +
+                        `Status: ${data.subscription.status}\n` +
+                        `Start Date: ${data.subscription.start_date}\n` +
+                        `End Date: ${data.subscription.end_date}`, 
+                        'success'
+                    );
+                } else {
+                    showResult('premium-result', `❌ Error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('premium-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `result ${type}`;
+            element.style.display = 'block';
+        }
+
+        // Auto-login on page load
+        window.onload = function() {
+            login();
+        };
+    </script>
+</body>
+</html>

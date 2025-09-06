@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Subscription Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #00ff88;
+        }
+        button {
+            background: linear-gradient(45deg, #00ff88, #00cc6a);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+        .result {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 4px solid #ff6b6b;
+        }
+        .success {
+            background: rgba(0, 255, 136, 0.2);
+            border-left: 4px solid #00ff88;
+        }
+        .subscription-display {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Dashboard Subscription Test</h1>
+        <p style="text-align: center; opacity: 0.8;">Test the subscription display in Dashboard</p>
+
+        <!-- Login Test -->
+        <div class="test-section">
+            <h2>🔐 Step 1: Login</h2>
+            <button onclick="login()">Login with test@example.com</button>
+            <div id="login-result" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Subscription Test -->
+        <div class="test-section">
+            <h2>📊 Step 2: Check Subscription</h2>
+            <button onclick="checkSubscription()">Check Subscription Status</button>
+            <div id="subscription-result" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Dashboard Display -->
+        <div class="test-section">
+            <h2>🎯 Step 3: Dashboard Display</h2>
+            <button onclick="showDashboardDisplay()">Show Dashboard Subscription Display</button>
+            <div id="dashboard-result" class="result" style="display: none;"></div>
+        </div>
+
+        <!-- Live Dashboard Link -->
+        <div class="test-section">
+            <h2>🚀 Step 4: Open Live Dashboard</h2>
+            <button onclick="openDashboard()">Open Dashboard in New Tab</button>
+            <p style="margin-top: 10px; opacity: 0.8;">This will open the actual Dashboard page where you should see the subscription details.</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let authToken = null;
+        let subscriptionData = null;
+
+        async function login() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    authToken = data.user.id;
+                    showResult('login-result', `✅ Login successful!\nUser: ${data.user.name}\nEmail: ${data.user.email}\nID: ${data.user.id}`, 'success');
+                } else {
+                    showResult('login-result', `❌ Login failed: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult('login-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function checkSubscription() {
+            try {
+                const response = await fetch(`${API_BASE}/api/users/subscription`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    subscriptionData = data;
+                    const status = data.isActive ? 'Active' : 'Inactive';
+                    const plan = data.subscription.plan;
+                    const isPremium = data.isPremium ? 'Yes' : 'No';
+                    
+                    showResult('subscription-result', 
+                        `📊 Subscription Status:\n` +
+                        `Plan: ${plan}\n` +
+                        `Status: ${status}\n` +
+                        `Is Premium: ${isPremium}\n` +
+                        `Start Date: ${data.subscription.start_date || 'N/A'}\n` +
+                        `End Date: ${data.subscription.end_date || 'N/A'}\n\n` +
+                        `Full Data: ${JSON.stringify(data, null, 2)}`, 
+                        data.isPremium ? 'success' : 'error'
+                    );
+                } else {
+                    showResult('subscription-result', `❌ Error: ${data.message}\nResponse: ${JSON.stringify(data, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult('subscription-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function showDashboardDisplay() {
+            if (!subscriptionData) {
+                showResult('dashboard-result', '❌ Please check subscription first!', 'error');
+                return;
+            }
+
+            const plan = subscriptionData.subscription.plan;
+            const isActive = subscriptionData.isActive;
+            const isPremium = subscriptionData.isPremium;
+            
+            let display = `🎯 Dashboard Subscription Display:\n\n`;
+            display += `Current Plan: ${plan}\n`;
+            
+            if (plan === 'premium') {
+                display += `Pricing: ₹10,000/month\n`;
+                display += `Limit: 1 lakh limit\n`;
+                display += `Features: Premium Features Active (1 lakh limit)\n`;
+                display += `Icon: Crown (yellow)\n`;
+            } else if (plan === 'standard') {
+                display += `Pricing: ₹4,999/month\n`;
+                display += `Limit: 50k limit\n`;
+                display += `Features: Standard Features Active (50k limit)\n`;
+                display += `Icon: Star (blue)\n`;
+            } else if (plan === 'basic') {
+                display += `Pricing: ₹1,500/month\n`;
+                display += `Limit: 10k limit\n`;
+                display += `Features: Basic Features Active (10k limit)\n`;
+                display += `Icon: Star (green)\n`;
+            } else {
+                display += `Pricing: Free\n`;
+                display += `Limit: Basic\n`;
+                display += `Features: Free Plan\n`;
+                display += `Icon: None\n`;
+            }
+            
+            display += `\nStatus: ${isActive ? 'Active' : 'Inactive'}\n`;
+            display += `Button: ${isActive ? `Manage ${plan} Plan` : 'Upgrade Plan'}\n`;
+            
+            showResult('dashboard-result', display, isActive ? 'success' : 'error');
+        }
+
+        function openDashboard() {
+            window.open('http://localhost:8080/dashboard', '_blank');
+        }
+
+        function showResult(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `result ${type}`;
+            element.style.display = 'block';
+        }
+
+        // Auto-login on page load
+        window.onload = function() {
+            login();
+        };
+    </script>
+</body>
+</html>

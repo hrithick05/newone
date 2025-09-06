@@ -1,0 +1,3 @@
+[33mfa1e3c8[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Fix: Replace hardcoded secrets with environment variables in server config
+[33mb3697f4[m Complete bill management app with photo upload, Supabase integration, and modern UI/UX design - removed sensitive files
+[33m37678eb[m[33m ([m[1;31morigin/main[m[33m)[m first commit

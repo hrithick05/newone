@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Subscription Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        button {
+            background: linear-gradient(45deg, #00ff88, #00cc6a);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+        .result {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 4px solid #ff6b6b;
+        }
+        .success {
+            background: rgba(0, 255, 136, 0.2);
+            border-left: 4px solid #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Direct Subscription Test</h1>
+        <p>Test subscription endpoints directly from browser</p>
+
+        <button onclick="testLogin()">1. Login First</button>
+        <button onclick="testSubscription()">2. Check Subscription</button>
+        <button onclick="testAuthMe()">3. Check Auth Status</button>
+        
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        async function testLogin() {
+            try {
+                showResult('Logging in...', 'info');
+                
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'test2@example.com',
+                        password: 'password123'
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(`✅ Login successful!\nUser: ${data.user.name}\nEmail: ${data.user.email}\nID: ${data.user.id}`, 'success');
+                } else {
+                    showResult(`❌ Login failed: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAuthMe() {
+            try {
+                showResult('Checking auth status...', 'info');
+                
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(`📊 Auth Status:\nAuthenticated: ${data.authenticated}\nUser: ${data.user?.name || 'None'}\nEmail: ${data.user?.email || 'None'}\nID: ${data.user?.id || 'None'}`, 'success');
+                } else {
+                    showResult(`❌ Auth failed: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSubscription() {
+            try {
+                showResult('Checking subscription...', 'info');
+                
+                const response = await fetch(`${API_BASE}/api/users/subscription`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const status = data.isActive ? 'Active' : 'Inactive';
+                    const plan = data.subscription.plan;
+                    const isPremium = data.isPremium ? 'Yes' : 'No';
+                    
+                    showResult(`📊 Subscription Status:\nPlan: ${plan}\nStatus: ${status}\nIs Premium: ${isPremium}\nStart Date: ${data.subscription.start_date || 'N/A'}\nEnd Date: ${data.subscription.end_date || 'N/A'}`, 'success');
+                } else {
+                    showResult(`❌ Subscription error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function showResult(message, type) {
+            const element = document.getElementById('result');
+            element.textContent = message;
+            element.className = `result ${type}`;
+            element.style.display = 'block';
+        }
+
+        // Auto-login on page load
+        window.onload = function() {
+            testLogin();
+        };
+    </script>
+</body>
+</html>
