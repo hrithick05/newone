@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: neu-glow-bills-backend
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: FRONTEND_URL
+        value: https://flowbill-el62sefyj-hrithicks-projects-be453f76.vercel.app
+      - key: BACKEND_URL
+        value: https://neu-glow-bills-backend.onrender.com
