@@ -46,7 +46,7 @@ app.use(limiter);
 
 // CORS configuration
 app.use(cors({
-  origin: ['http://localhost:8080', 'http://localhost:3000', 'http://127.0.0.1:8080'],
+  origin: ['http://localhost:8080', 'http://localhost:3000', 'http://127.0.0.1:8080','https://flowbill-n1cefhz6u-hrithicks-projects-be453f76.vercel.app'],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Cookie'],
