@@ -79,6 +79,9 @@ app.get('/health', (req, res) => {
     status: 'OK',
     timestamp: new Date().toISOString(),
     environment: config.server.nodeEnv,
+    backendUrl: config.server.backendUrl,
+    frontendUrl: config.server.frontendUrl,
+    callbackUrl: `${config.server.backendUrl}/auth/google/callback`
   });
 });
 
